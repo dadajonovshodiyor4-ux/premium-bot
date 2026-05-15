@@ -1,0 +1,128 @@
+<script>
+const tg = window.Telegram?.WebApp;
+if (tg) { tg.ready(); tg.expand(); }
+
+const PLANS = {
+  '1':  { name: '1 oylik',      price: 50000,  oldPrice: 0,      months: 1  },
+  '3':  { name: '3 oylik',      price: 167990, oldPrice: 180000, months: 3  },
+  '6':  { name: '6 oylik',      price: 220000, oldPrice: 0,      months: 6  },
+  '12': { name: 'Yillik obuna', price: 395000, oldPrice: 0,      months: 12 },
+};
+
+const CARDS = {
+  click: { number: '4073420084754336', owner: 'SHODIYOR DADAJONOV' },
+  payme: { number: '4073420084754336', owner: 'SHODIYOR DADAJONOV' },
+};
+
+let selected = '1';
+let currentProvider = 'click';
+
+function fmt(n) {
+  return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + " so'm";
+}
+
+function selectPlan(id) {
+  if (selected === id) return;
+  selected = id;
+  const plan = PLANS[id];
+  document.querySelectorAll('.plan-card').forEach(c => c.classList.remove('selected'));
+  document.getElementById('plan-' + id).classList.add('selected');
+  document.getElementById('s-plan').textContent = plan.name;
+  document.getElementById('s-total').textContent = fmt(plan.price);
+  if (plan.oldPrice > 0) {
+    const saved = plan.oldPrice - plan.price;
+    document.getElementById('s-discount').textContent = '-' + fmt(saved);
+    document.getElementById('s-old').textContent = fmt(plan.oldPrice);
+    document.getElementById('s-discount-row').style.display = 'flex';
+    document.getElementById('s-old-row').style.display = 'flex';
+  } else {
+    document.getElementById('s-discount-row').style.display = 'none';
+    document.getElementById('s-old-row').style.display = 'none';
+  }
+  if (tg) {
+    tg.MainButton.setText("TO'LASH: " + plan.price.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + " SO'M");
+    tg.MainButton.show();
+  }
+  if (tg?.HapticFeedback) tg.HapticFeedback.selectionChanged();
+}
+
+function showPayModal(provider) {
+  currentProvider = provider;
+  const plan = PLANS[selected];
+  const card = CARDS[provider];
+  document.getElementById('modal-logo').textContent = provider === 'click' ? '💳' : '🏦';
+  document.getElementById('modal-title').textContent = provider === 'click' ? "Click orqali to'lash" : "Payme orqali to'lash";
+  document.getElementById('modal-amount').textContent = fmt(plan.price);
+  document.getElementById('modal-card').textContent = card.number.replace(/(\d{4})(?=\d)/g, '$1 ');
+  document.getElementById('modal-owner').textContent = 'Karta egasi: ' + card.owner;
+  document.getElementById('pay-modal').style.display = 'flex';
+  if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
+}
+
+function closeModal() {
+  document.getElementById('pay-modal').style.display = 'none';
+}
+
+function copyCard() {
+  const num = CARDS[currentProvider].number;
+  navigator.clipboard.writeText(num).then(() => {
+    showToast('Karta raqami nusxalandi!');
+  }).catch(() => {
+    showToast('Raqam: ' + num);
+  });
+  if (tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+}
+
+function confirmPayment() {
+  const plan = PLANS[selected];
+  const orderData = {
+    type: "premium_purchase",
+    plan_name: plan.name,
+    amount: plan.price,
+    duration_months: plan.months,
+    payment_system: currentProvider,
+    status: "waiting_screenshot",
+    timestamp: Date.now(),
+  };
+  closeModal();
+  if (tg && tg.sendData) {
+    if (tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+    tg.sendData(JSON.stringify(orderData));
+    tg.close();
+  } else {
+    showToast("Demo: bot ga xabar yuboriladi");
+    console.log('orderData:', orderData);
+  }
+}
+
+function goBack() {
+  if (tg) tg.close();
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+if (tg) {
+  tg.MainButton.setParams({ color: '#3E8BFF', text_color: '#ffffff' });
+  tg.MainButton.setText("TO'LASH: 50 000 SO'M");
+  tg.MainButton.show();
+  tg.MainButton.onClick(() => showPayModal('click'));
+  if (tg.colorScheme === 'light') {
+    document.documentElement.style.setProperty('--bg', '#f0f4f8');
+    document.documentElement.style.setProperty('--surface', '#ffffff');
+    document.documentElement.style.setProperty('--surface2', '#e8edf3');
+    document.documentElement.style.setProperty('--surface3', '#d8e0ea');
+    document.documentElement.style.setProperty('--text', '#0f1923');
+    document.documentElement.style.setProperty('--text2', 'rgba(15,25,35,0.6)');
+    document.documentElement.style.setProperty('--text3', 'rgba(15,25,35,0.35)');
+    document.documentElement.style.setProperty('--border', 'rgba(0,0,0,0.07)');
+    document.documentElement.style.setProperty('--border2', 'rgba(0,0,0,0.12)');
+    document.body.style.background = '#f0f4f8';
+  }
+}
+
+</script>
