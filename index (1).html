@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Premium Bot</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: #0F1923;
+  color: #fff;
+  min-height: 100vh;
+}
+.header {
+  background: #192434;
+  padding: 1.5rem 1.25rem 2rem;
+  text-align: center;
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+}
+.crown { font-size: 48px; margin-bottom: 0.5rem; }
+.header h1 { font-size: 22px; font-weight: 800; margin-bottom: 4px; }
+.header h1 span { color: #3E8BFF; }
+.header p { font-size: 13px; color: rgba(255,255,255,0.5); }
+.body { padding: 1.25rem; }
+.label {
+  font-size: 11px; font-weight: 700; letter-spacing: 1px;
+  text-transform: uppercase; color: rgba(255,255,255,0.35);
+  margin-bottom: 0.75rem;
+}
+.card {
+  background: #192434;
+  border: 1.5px solid rgba(255,255,255,0.07);
+  border-radius: 16px;
+  padding: 1rem 1.125rem;
+  margin-bottom: 0.75rem;
+  cursor: pointer;
+  position: relative;
+}
+.card.active { border-color: #3E8BFF; background: rgba(62,139,255,0.08); }
+.card.popular { border-color: #F5C842; }
+.card.popular.active { background: rgba(245,200,66,0.07); }
+.badge {
+  position: absolute; top: -10px; right: 14px;
+  font-size: 10px; font-weight: 800; padding: 3px 10px;
+  border-radius: 20px; text-transform: uppercase;
+}
+.b1 { background: #243550; color: rgba(255,255,255,0.5); border: 1px solid rgba(255,255,255,0.1); }
+.b2 { background: #F5C842; color: #1a1200; }
+.b3 { background: rgba(62,139,255,0.2); color: #3E8BFF; border: 1px solid rgba(62,139,255,0.3); }
+.b4 { background: linear-gradient(90deg,#7B5CE5,#E5456A); color: #fff; }
+.row { display: flex; justify-content: space-between; align-items: center; }
+.plan-name { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+.icon { width: 28px; height: 28px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; }
+.plan-sub { font-size: 12px; color: rgba(255,255,255,0.35); margin-top: 3px; margin-left: 36px; }
+.price-old { font-size: 12px; color: rgba(255,255,255,0.3); text-decoration: line-through; min-height: 16px; }
+.price-main { font-size: 17px; font-weight: 800; text-align: right; }
+.discount { display: inline-block; background: rgba(0,214,143,0.15); color: #00D68F; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 6px; border: 1px solid rgba(0,214,143,0.25); }
+.check {
+  position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+  width: 22px; height: 22px; border-radius: 50%;
+  border: 1.5px solid rgba(255,255,255,0.15);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; color: transparent;
+}
+.card.active .check { background: #3E8BFF; border-color: #3E8BFF; color: #fff; }
+.card.popular.active .check { background: #F5C842; border-color: #F5C842; color: #1a1200; }
+.divider { height: 1px; background: rgba(255,255,255,0.07); margin: 1.25rem 0; }
+.summary {
+  background: #192434; border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 16px; padding: 1rem 1.125rem; margin-bottom: 1rem;
+}
+.srow { display: flex; justify-content: space-between; font-size: 13px; padding: 3px 0; }
+.srow .sl { color: rgba(255,255,255,0.5); }
+.srow .sv { font-weight: 600; }
+.srow .green { color: #00D68F; }
+.srow .strike { text-decoration: line-through; color: rgba(255,255,255,0.3); }
+.stotal { display: flex; justify-content: space-between; align-items: center; padding-top: 10px; margin-top: 8px; border-top: 1px solid rgba(255,255,255,0.07); }
+.stotal .sl { font-size: 14px; font-weight: 600; }
+.stotal .sv { font-size: 20px; font-weight: 800; color: #3E8BFF; }
+.btn {
+  width: 100%; padding: 1rem 1.25rem; border-radius: 16px; border: none;
+  display: flex; align-items: center; gap: 12px; cursor: pointer;
+  margin-bottom: 10px; font-family: inherit;
+}
+.btn-click { background: linear-gradient(135deg,#00A3FF,#0065FF); }
+.btn-payme { background: linear-gradient(135deg,#00C49A,#007A6A); }
+.btn-logo { width: 40px; height: 40px; border-radius: 10px; background: rgba(255,255,255,0.15); display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
+.btn-text { flex: 1; text-align: left; }
+.btn-label { font-size: 15px; font-weight: 700; color: #fff; display: block; }
+.btn-sub { font-size: 11px; color: rgba(255,255,255,0.65); display: block; margin-top: 1px; }
+.btn-arrow { color: rgba(255,255,255,0.5); font-size: 20px; }
+.secure { text-align: center; font-size: 12px; color: rgba(255,255,255,0.3); margin-top: 1rem; }
+
+/* MODAL */
+.modal-bg {
+  display: none; position: fixed; inset: 0;
+  background: rgba(5,10,16,0.92); z-index: 100;
+  align-items: flex-end; justify-content: center;
+}
+.modal-bg.show { display: flex; }
+.modal {
+  background: #192434; border-radius: 24px 24px 0 0;
+  padding: 1.5rem 1.25rem 2.5rem;
+  width: 100%; border-top: 1px solid rgba(255,255,255,0.1);
+}
+.modal-handle { width: 40px; height: 4px; background: rgba(255,255,255,0.15); border-radius: 2px; margin: 0 auto 1.5rem; }
+.modal-head { display: flex; align-items: center; gap: 10px; margin-bottom: 1.25rem; }
+.modal-title { font-size: 16px; font-weight: 700; }
+.modal-sub { font-size: 12px; color: rgba(255,255,255,0.45); margin-top: 2px; }
+.modal-box { background: #0F1923; border-radius: 12px; padding: 0.875rem 1rem; margin-bottom: 0.75rem; }
+.modal-box-label { font-size: 11px; color: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 6px; }
+.modal-amount { font-size: 20px; font-weight: 800; color: #3E8BFF; }
+.modal-card-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.modal-card-num { font-size: 18px; font-weight: 800; letter-spacing: 2px; word-break: break-all; }
+.copy-btn { flex-shrink: 0; background: rgba(62,139,255,0.15); border: 1px solid rgba(62,139,255,0.3); border-radius: 8px; padding: 6px 12px; color: #3E8BFF; font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit; }
+.modal-owner { font-size: 12px; color: rgba(255,255,255,0.35); margin-top: 6px; }
+.warn-box { background: rgba(245,200,66,0.08); border: 1px solid rgba(245,200,66,0.2); border-radius: 12px; padding: 0.875rem 1rem; margin-bottom: 1.25rem; }
+.warn-title { font-size: 12px; color: #F5C842; font-weight: 600; margin-bottom: 4px; }
+.warn-text { font-size: 12px; color: rgba(255,255,255,0.6); line-height: 1.6; }
+.modal-btn {
+  width: 100%; padding: 1rem; border-radius: 14px; border: none;
+  font-size: 15px; font-weight: 700; cursor: pointer; font-family: inherit; margin-bottom: 10px;
+}
+.modal-btn-primary { background: linear-gradient(135deg,#3E8BFF,#2563EB); color: #fff; }
+.modal-btn-cancel { background: transparent; border: 1px solid rgba(255,255,255,0.1); color: rgba(255,255,255,0.5); font-size: 14px; }
+
+.toast {
+  position: fixed; bottom: 24px; left: 50%;
+  transform: translateX(-50%) translateY(60px);
+  background: #243550; border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 12px; padding: 10px 18px;
+  font-size: 13px; font-weight: 500; white-space: nowrap;
+  transition: transform 0.3s, opacity 0.3s; opacity: 0; z-index: 999;
+}
+.toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="crown">👑</div>
+  <h1>Premium <span>Bot</span></h1>
+  <p>O'zingizga mos tarifni tanlang</p>
+</div>
+
+<div class="body">
+  <p class="label">Tariflar</p>
+
+  <div class="card active" id="p1" onclick="pick('1')">
+    <div class="badge b1">START</div>
+    <div class="row">
+      <div>
+        <div class="plan-name"><span class="icon" style="background:rgba(62,139,255,0.15)">📅</span>1 oylik</div>
+        <div class="plan-sub">Boshlang'ich imkoniyatlar</div>
+      </div>
+      <div style="margin-right:32px;text-align:right">
+        <div class="price-old"></div>
+        <div class="price-main">50 000 so'm</div>
+      </div>
+    </div>
+    <div class="check">✓</div>
+  </div>
+
+  <div class="card popular" id="p3" onclick="pick('3')">
+    <div class="badge b2">🔥 Mashhur</div>
+    <div class="row">
+      <div>
+        <div class="plan-name"><span class="icon" style="background:rgba(245,200,66,0.15)">📆</span>3 oylik <span class="discount">-7%</span></div>
+        <div class="plan-sub">Eng ko'p sotilgan</div>
+      </div>
+      <div style="margin-right:32px;text-align:right">
+        <div class="price-old">180 000 so'm</div>
+        <div class="price-main" style="color:#F5C842">167 990 so'm</div>
+      </div>
+    </div>
+    <div class="check">✓</div>
+  </div>
+
+  <div class="card" id="p6" onclick="pick('6')">
+    <div class="badge b3">FOYDALI</div>
+    <div class="row">
+      <div>
+        <div class="plan-name"><span class="icon" style="background:rgba(62,139,255,0.1)">🗓️</span>6 oylik</div>
+        <div class="plan-sub">Yarim yillik obuna</div>
+      </div>
+      <div style="margin-right:32px;text-align:right">
+        <div class="price-old"></div>
+        <div class="price-main">220 000 so'm</div>
+      </div>
+    </div>
+    <div class="check">✓</div>
+  </div>
+
+  <div class="card" id="p12" onclick="pick('12')">
+    <div class="badge b4">💎 PREMIUM</div>
+    <div class="row">
+      <div>
+        <div class="plan-name"><span class="icon" style="background:rgba(123,92,229,0.15)">✨</span>Yillik obuna</div>
+        <div class="plan-sub">To'liq cheksiz imkoniyat</div>
+      </div>
+      <div style="margin-right:32px;text-align:right">
+        <div class="price-old"></div>
+        <div class="price-main">395 000 so'm</div>
+      </div>
+    </div>
+    <div class="check">✓</div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="summary">
+    <div class="srow"><span class="sl">Tarif:</span><span class="sv" id="s-plan">1 oylik</span></div>
+    <div class="srow" id="s-disc-row" style="display:none"><span class="sl">Chegirma:</span><span class="sv green" id="s-disc"></span></div>
+    <div class="srow" id="s-old-row" style="display:none"><span class="sl">Asl narx:</span><span class="sv strike" id="s-old"></span></div>
+    <div class="stotal">
+      <span class="sl">Jami:</span>
+      <span class="sv" id="s-total">50 000 so'm</span>
+    </div>
+  </div>
+
+  <button class="btn btn-click" onclick="openModal('click')">
+    <div class="btn-logo">💳</div>
+    <div class="btn-text">
+      <span class="btn-label">Click orqali to'lash</span>
+      <span class="btn-sub">Karta raqamiga o'tkazma</span>
+    </div>
+    <span class="btn-arrow">›</span>
+  </button>
+
+  <button class="btn btn-payme" onclick="openModal('payme')">
+    <div class="btn-logo">🏦</div>
+    <div class="btn-text">
+      <span class="btn-label">Payme orqali to'lash</span>
+      <span class="btn-sub">Karta raqamiga o'tkazma</span>
+    </div>
+    <span class="btn-arrow">›</span>
+  </button>
+
+  <p class="secure">🔒 To'lovdan so'ng screenshot yuborish kerak</p>
+</div>
+
+<!-- MODAL -->
+<div class="modal-bg" id="modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-head">
+      <span id="m-logo" style="font-size:28px">💳</span>
+      <div>
+        <div class="modal-title" id="m-title">Click orqali to'lash</div>
+        <div class="modal-sub">Karta raqamiga o'tkazma qiling</div>
+      </div>
+    </div>
+    <div class="modal-box">
+      <div class="modal-box-label">To'lov miqdori</div>
+      <div class="modal-amount" id="m-amount">50 000 so'm</div>
+    </div>
+    <div class="modal-box">
+      <div class="modal-box-label">Karta raqami</div>
+      <div class="modal-card-row">
+        <div class="modal-card-num" id="m-card">4073 4200 8475 4336</div>
+        <button class="copy-btn" onclick="copyCard()">Nusxa</button>
+      </div>
+      <div class="modal-owner" id="m-owner">Karta egasi: SHODIYOR DADAJONOV</div>
+    </div>
+    <div class="warn-box">
+      <div class="warn-title">⚠️ Muhim</div>
+      <div class="warn-text">To'lovdan so'ng <strong style="color:#fff">screenshot</strong> oling va botga yuboring. Admin tekshirib, Premium faollashtiradi.</div>
+    </div>
+    <button class="modal-btn modal-btn-primary" onclick="confirm()">✅ To'lov qildim — Screenshot yuboraman</button>
+    <button class="modal-btn modal-btn-cancel" onclick="closeModal()">Bekor qilish</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+if (tg) { tg.ready(); tg.expand(); }
+
+var PLANS = {
+  '1':  { name: '1 oylik',      price: 50000,  old: 0,      months: 1 },
+  '3':  { name: '3 oylik',      price: 167990, old: 180000, months: 3 },
+  '6':  { name: '6 oylik',      price: 220000, old: 0,      months: 6 },
+  '12': { name: 'Yillik obuna', price: 395000, old: 0,      months: 12 }
+};
+
+var CARDS = {
+  click: { number: '4073420084754336', owner: 'SHODIYOR DADAJONOV' },
+  payme: { number: '4073420084754336', owner: 'SHODIYOR DADAJONOV' }
+};
+
+var sel = '1';
+var prov = 'click';
+
+function fmt(n) {
+  return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + " so'm";
+}
+
+function fmtCard(n) {
+  return n.replace(/(\d{4})(?=\d)/g, '$1 ');
+}
+
+function pick(id) {
+  sel = id;
+  var plan = PLANS[id];
+  document.querySelectorAll('.card').forEach(function(c){ c.classList.remove('active'); });
+  document.getElementById('p' + id).classList.add('active');
+  document.getElementById('s-plan').textContent = plan.name;
+  document.getElementById('s-total').textContent = fmt(plan.price);
+  if (plan.old > 0) {
+    document.getElementById('s-disc').textContent = '-' + fmt(plan.old - plan.price);
+    document.getElementById('s-old').textContent = fmt(plan.old);
+    document.getElementById('s-disc-row').style.display = 'flex';
+    document.getElementById('s-old-row').style.display = 'flex';
+  } else {
+    document.getElementById('s-disc-row').style.display = 'none';
+    document.getElementById('s-old-row').style.display = 'none';
+  }
+  if (tg) {
+    tg.MainButton.setText("TO'LASH: " + fmt(plan.price).toUpperCase());
+    tg.MainButton.show();
+  }
+}
+
+function openModal(provider) {
+  prov = provider;
+  var plan = PLANS[sel];
+  var card = CARDS[provider];
+  document.getElementById('m-logo').textContent = provider === 'click' ? '💳' : '🏦';
+  document.getElementById('m-title').textContent = provider === 'click' ? "Click orqali to'lash" : "Payme orqali to'lash";
+  document.getElementById('m-amount').textContent = fmt(plan.price);
+  document.getElementById('m-card').textContent = fmtCard(card.number);
+  document.getElementById('m-owner').textContent = 'Karta egasi: ' + card.owner;
+  document.getElementById('modal').classList.add('show');
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('show');
+}
+
+function copyCard() {
+  var num = CARDS[prov].number;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(num).then(function(){ toast('Karta raqami nusxalandi!'); });
+  } else {
+    toast('Raqam: ' + num);
+  }
+}
+
+function confirm() {
+  var plan = PLANS[sel];
+  var data = JSON.stringify({
+    type: 'premium_purchase',
+    plan_name: plan.name,
+    amount: plan.price,
+    duration_months: plan.months,
+    payment_system: prov,
+    status: 'waiting_screenshot',
+    timestamp: Date.now()
+  });
+  closeModal();
+  if (tg && tg.sendData) {
+    tg.sendData(data);
+    tg.close();
+  } else {
+    toast('Yuborildi (test rejim)');
+  }
+}
+
+function toast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(function(){ t.classList.remove('show'); }, 2500);
+}
+
+if (tg) {
+  tg.MainButton.setParams({ color: '#3E8BFF', text_color: '#ffffff' });
+  tg.MainButton.setText("TO'LASH: 50 000 SO'M");
+  tg.MainButton.show();
+  tg.MainButton.onClick(function(){ openModal('click'); });
+}
+</script>
+</body>
+</html>
